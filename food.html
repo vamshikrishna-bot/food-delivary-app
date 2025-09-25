@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PizzaCraft - Builder Pattern Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .builder-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .step-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #ff6b6b;
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: #ff6b6b;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 16px;
+            border: 2px solid #e0e6ed;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .option-btn.selected {
+            border-color: #ff6b6b;
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .checkbox-item.selected {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 8px;
+            transform: scale(1.2);
+        }
+
+        .order-summary {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #34495e;
+            padding-bottom: 15px;
+        }
+
+        .pizza-preview {
+            background: #34495e;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .pizza-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .order-details {
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .detail-label {
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #ecf0f1;
+        }
+
+        .price-section {
+            border-top: 2px solid #34495e;
+            padding-top: 15px;
+            margin-top: 20px;
+        }
+
+        .total-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            color: #f39c12;
+        }
+
+        .build-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .build-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .code-section {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+            padding: 30px;
+            background: #1e1e1e;
+            border-radius: 15px;
+            color: #f8f8f2;
+        }
+
+        .code-title {
+            color: #50fa7b;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .code-block {
+            background: #282a36;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+        }
+
+        .keyword { color: #ff79c6; }
+        .class-name { color: #50fa7b; }
+        .method { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .option-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍕 PizzaCraft Builder</h1>
+            <p>Demonstrating the Builder Pattern for Complex Order Creation</p>
+        </div>
+
+        <div class="main-content">
+            <div class="builder-section">
+                <!-- Step 1: Pizza Size -->
+                <div class="step-card">
+                    <div class="step-title">
+                        <span class="step-number">1</span>
+                        Choose Your Size
+                    </div>
+                    <div class="option-grid">
+                        <div class="option-btn" data-step="size" data-value="Small" data-price="8.99">
+                            Small<br><small>$8.99</small>
+                        </div>
+                        <div class="option-btn" data-step="size" data-value="Medium" data-price="12.99">
+                            Medium<br><small>$12.99</small>
+                        </div>
+                        <div class="option-btn" data-step="size" data-value="Large" data-price="16.99">
+                            Large<br><small>$16.99</small>
+                        </div>
+                        <div class="option-btn" data-step="size" data-value="Extra Large" data-price="20.99">
+                            XL<br><small>$20.99</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Crust Type -->
+                <div class="step-card">
+                    <div class="step-title">
+                        <span class="step-number">2</span>
+                        Select Crust Type
+                    </div>
+                    <div class="option-grid">
+                        <div class="option-btn" data-step="crust" data-value="Thin" data-price="0">
+                            Thin Crust<br><small>Free</small>
+                        </div>
+                        <div class="option-btn" data-step="crust" data-value="Thick" data-price="2.50">
+                            Thick Crust<br><small>+$2.50</small>
+                        </div>
+                        <div class="option-btn" data-step="crust" data-value="Stuffed" data-price="4.50">
+                            Stuffed Crust<br><small>+$4.50</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Toppings -->
+                <div class="step-card">
+                    <div class="step-title">
+                        <span class="step-number">3</span>
+                        Add Toppings
+                    </div>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item" data-step="toppings" data-value="Pepperoni" data-price="2.50">
+                            <input type="checkbox" id="pepperoni">
+                            <label for="pepperoni">Pepperoni (+$2.50)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="toppings" data-value="Mushrooms" data-price="2.00">
+                            <input type="checkbox" id="mushrooms">
+                            <label for="mushrooms">Mushrooms (+$2.00)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="toppings" data-value="Extra Cheese" data-price="3.00">
+                            <input type="checkbox" id="cheese">
+                            <label for="cheese">Extra Cheese (+$3.00)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="toppings" data-value="Olives" data-price="1.50">
+                            <input type="checkbox" id="olives">
+                            <label for="olives">Olives (+$1.50)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="toppings" data-value="Bell Peppers" data-price="2.00">
+                            <input type="checkbox" id="peppers">
+                            <label for="peppers">Bell Peppers (+$2.00)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="toppings" data-value="Sausage" data-price="3.50">
+                            <input type="checkbox" id="sausage">
+                            <label for="sausage">Sausage (+$3.50)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Delivery Options -->
+                <div class="step-card">
+                    <div class="step-title">
+                        <span class="step-number">4</span>
+                        Delivery Preferences
+                    </div>
+                    <div class="option-grid">
+                        <div class="option-btn" data-step="delivery" data-value="Pickup" data-price="0">
+                            Pickup<br><small>Free</small>
+                        </div>
+                        <div class="option-btn" data-step="delivery" data-value="Standard" data-price="3.99">
+                            Standard<br><small>$3.99</small>
+                        </div>
+                        <div class="option-btn" data-step="delivery" data-value="Express" data-price="6.99">
+                            Express<br><small>$6.99</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Add-ons -->
+                <div class="step-card">
+                    <div class="step-title">
+                        <span class="step-number">5</span>
+                        Optional Add-ons
+                    </div>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item" data-step="addons" data-value="Garlic Bread" data-price="4.99">
+                            <input type="checkbox" id="garlic">
+                            <label for="garlic">Garlic Bread (+$4.99)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="addons" data-value="Soda" data-price="2.50">
+                            <input type="checkbox" id="soda">
+                            <label for="soda">2L Soda (+$2.50)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="addons" data-value="Wings" data-price="8.99">
+                            <input type="checkbox" id="wings">
+                            <label for="wings">Buffalo Wings (+$8.99)</label>
+                        </div>
+                        <div class="checkbox-item" data-step="addons" data-value="Dessert" data-price="5.99">
+                            <input type="checkbox" id="dessert">
+                            <label for="dessert">Chocolate Cake (+$5.99)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <div class="summary-title">Your Order</div>
+                <div class="pizza-preview">
+                    <div class="pizza-icon">🍕</div>
+                    <div id="pizzaName">Custom Pizza</div>
+                </div>
+                
+                <div class="order-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Size:</span>
+                        <span class="detail-value" id="selectedSize">Not selected</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Crust:</span>
+                        <span class="detail-value" id="selectedCrust">Not selected</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Toppings:</span>
+                        <span class="detail-value" id="selectedToppings">None</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Delivery:</span>
+                        <span class="detail-value" id="selectedDelivery">Not selected</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Add-ons:</span>
+                        <span class="detail-value" id="selectedAddons">None</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div class="total-price">Total: $<span id="totalPrice">0.00</span></div>
+                </div>
+
+                <button class="build-btn" onclick="buildOrder()">
+                    🚀 Build Order
+                </button>
+            </div>
+
+            <!-- Builder Pattern Code Implementation -->
+            <div class="code-section">
+                <div class="code-title">
+                    ⚡ Builder Pattern Implementation
+                </div>
+                
+                <div class="code-block">
+<span class="comment">// Pizza class - The complex object to be built</span>
+<span class="keyword">class</span> <span class="class-name">Pizza</span> {
+    <span class="keyword">constructor</span>() {
+        <span class="keyword">this</span>.size = <span class="keyword">null</span>;
+        <span class="keyword">this</span>.crust = <span class="keyword">null</span>;
+        <span class="keyword">this</span>.toppings = [];
+        <span class="keyword">this</span>.delivery = <span class="keyword">null</span>;
+        <span class="keyword">this</span>.addons = [];
+        <span class="keyword">this</span>.totalPrice = <span class="string">0</span>;
+    }
+
+    <span class="method">getDescription</span>() {
+        <span class="keyword">return</span> <span class="string">`${this.size} ${this.crust} Crust Pizza with ${this.toppings.join(', ')}`</span>;
+    }
+}
+                </div>
+
+                <div class="code-block">
+<span class="comment">// Builder class - Constructs Pizza step by step</span>
+<span class="keyword">class</span> <span class="class-name">PizzaBuilder</span> {
+    <span class="keyword">constructor</span>() {
+        <span class="keyword">this</span>.pizza = <span class="keyword">new</span> <span class="class-name">Pizza</span>();
+    }
+
+    <span class="method">setSize</span>(size, price) {
+        <span class="keyword">this</span>.pizza.size = size;
+        <span class="keyword">this</span>.pizza.totalPrice += <span class="method">parseFloat</span>(price);
+        <span class="keyword">return</span> <span class="keyword">this</span>; <span class="comment">// Method chaining</span>
+    }
+
+    <span class="method">setCrust</span>(crust, price) {
+        <span class="keyword">this</span>.pizza.crust = crust;
+        <span class="keyword">this</span>.pizza.totalPrice += <span class="method">parseFloat</span>(price);
+        <span class="keyword">return</span> <span class="keyword">this</span>;
+    }
+
+    <span class="method">addTopping</span>(topping, price) {
+        <span class="keyword">this</span>.pizza.toppings.<span class="method">push</span>(topping);
+        <span class="keyword">this</span>.pizza.totalPrice += <span class="method">parseFloat</span>(price);
+        <span class="keyword">return</span> <span class="keyword">this</span>;
+    }
+
+    <span class="method">setDelivery</span>(delivery, price) {
+        <span class="keyword">this</span>.pizza.delivery = delivery;
+        <span class="keyword">this</span>.pizza.totalPrice += <span class="method">parseFloat</span>(price);
+        <span class="keyword">return</span> <span class="keyword">this</span>;
+    }
+
+    <span class="method">addAddon</span>(addon, price) {
+        <span class="keyword">this</span>.pizza.addons.<span class="method">push</span>(addon);
+        <span class="keyword">this</span>.pizza.totalPrice += <span class="method">parseFloat</span>(price);
+        <span class="keyword">return</span> <span class="keyword">this</span>;
+    }
+
+    <span class="method">build</span>() {
+        <span class="comment">// Validation can be added here</span>
+        <span class="keyword">if</span> (!<span class="keyword">this</span>.pizza.size || !<span class="keyword">this</span>.pizza.crust) {
+            <span class="keyword">throw new</span> <span class="class-name">Error</span>(<span class="string">'Size and crust are required!'</span>);
+        }
+        <span class="keyword">return</span> <span class="keyword">this</span>.pizza;
+    }
+}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Builder Pattern Implementation
+        class Pizza {
+            constructor() {
+                this.size = null;
+                this.crust = null;
+                this.toppings = [];
+                this.delivery = null;
+                this.addons = [];
+                this.totalPrice = 0;
+            }
+
+            getDescription() {
+                return `${this.size} ${this.crust} Crust Pizza`;
+            }
+        }
+
+        class PizzaBuilder {
+            constructor() {
+                this.pizza = new Pizza();
+            }
+
+            setSize(size, price) {
+                this.pizza.size = size;
+                this.pizza.totalPrice += parseFloat(price);
+                return this; // Method chaining
+            }
+
+            setCrust(crust, price) {
+                this.pizza.crust = crust;
+                this.pizza.totalPrice += parseFloat(price);
+                return this;
+            }
+
+            addTopping(topping, price) {
+                this.pizza.toppings.push(topping);
+                this.pizza.totalPrice += parseFloat(price);
+                return this;
+            }
+
+            setDelivery(delivery, price) {
+                this.pizza.delivery = delivery;
+                this.pizza.totalPrice += parseFloat(price);
+                return this;
+            }
+
+            addAddon(addon, price) {
+                this.pizza.addons.push(addon);
+                this.pizza.totalPrice += parseFloat(price);
+                return this;
+            }
+
+            build() {
+                if (!this.pizza.size || !this.pizza.crust) {
+                    throw new Error('Size and crust are required!');
+                }
+                return this.pizza;
+            }
+        }
+
+        // Global builder instance
+        let pizzaBuilder = new PizzaBuilder();
+        let selectedToppings = new Set();
+        let selectedAddons = new Set();
+
+        // Event handlers for option selection
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle single-select options (size, crust, delivery)
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const step = this.dataset.step;
+                    const value = this.dataset.value;
+                    const price = this.dataset.price;
+
+                    // Remove selection from other buttons in same step
+                    document.querySelectorAll(`[data-step="${step}"]`).forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    
+                    // Select this button
+                    this.classList.add('selected');
+
+                    // Update builder and UI
+                    updateBuilder(step, value, price);
+                });
+            });
+
+            // Handle multi-select options (toppings, addons)
+            document.querySelectorAll('.checkbox-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    const step = this.dataset.step;
+                    const value = this.dataset.value;
+                    const price = this.dataset.price;
+
+                    // Toggle checkbox
+                    checkbox.checked = !checkbox.checked;
+                    this.classList.toggle('selected', checkbox.checked);
+
+                    // Update sets and builder
+                    if (step === 'toppings') {
+                        if (checkbox.checked) {
+                            selectedToppings.add({value, price});
+                        } else {
+                            selectedToppings.forEach(item => {
+                                if (item.value === value) {
+                                    selectedToppings.delete(item);
+                                }
+                            });
+                        }
+                    } else if (step === 'addons') {
+                        if (checkbox.checked) {
+                            selectedAddons.add({value, price});
+                        } else {
+                            selectedAddons.forEach(item => {
+                                if (item.value === value) {
+                                    selectedAddons.delete(item);
+                                }
+                            });
+                        }
+                    }
+
+                    updateSummary();
+                });
+            });
+        });
+
+        function updateBuilder(step, value, price) {
+            // Create new builder instance to rebuild from scratch
+            pizzaBuilder = new PizzaBuilder();
+
+            // Re-apply all selections
+            const sizeBtn = document.querySelector('[data-step="size"].selected');
+            const crustBtn = document.querySelector('[data-step="crust"].selected');
+            const deliveryBtn = document.querySelector('[data-step="delivery"].selected');
+
+            if (sizeBtn) {
+                pizzaBuilder.setSize(sizeBtn.dataset.value, sizeBtn.dataset.price);
+            }
+            if (crustBtn) {
+                pizzaBuilder.setCrust(crustBtn.dataset.value, crustBtn.dataset.price);
+            }
+            if (deliveryBtn) {
+                pizzaBuilder.setDelivery(deliveryBtn.dataset.value, deliveryBtn.dataset.price);
+            }
+
+            selectedToppings.forEach(topping => {
+                pizzaBuilder.addTopping(topping.value, topping.price);
+            });
+
+            selectedAddons.forEach(addon => {
+                pizzaBuilder.addAddon(addon.value, addon.price);
+            });
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const pizza = pizzaBuilder.pizza;
+
+            // Update summary display
+            document.getElementById('selectedSize').textContent = pizza.size || 'Not selected';
+            document.getElementById('selectedCrust').textContent = pizza.crust || 'Not selected';
+            document.getElementById('selectedToppings').textContent = 
+                pizza.toppings.length > 0 ? pizza.toppings.join(', ') : 'None';
+            document.getElementById('selectedDelivery').textContent = pizza.delivery || 'Not selected';
+            document.getElementById('selectedAddons').textContent = 
+                pizza.addons.length > 0 ? pizza.addons.join(', ') : 'None';
+            document.getElementById('totalPrice').textContent = pizza.totalPrice.toFixed(2);
+        }
+
+        function buildOrder() {
+            try {
+                const completedPizza = pizzaBuilder.build();
+                
+                // Show success message with order details
+                alert(`🎉 Order Built Successfully!\n\n` +
+                      `${completedPizza.getDescription()}\n` +
+                      `Toppings: ${completedPizza.toppings.join(', ') || 'None'}\n` +
+                      `Delivery: ${completedPizza.delivery}\n` +
+                      `Add-ons: ${completedPizza.addons.join(', ') || 'None'}\n` +
+                      `Total: $${completedPizza.totalPrice.toFixed(2)}\n\n` +
+                      `Builder Pattern allows us to construct this complex order step-by-step!`);
+                
+                console.log('Built Pizza Object:', completedPizza);
+            } catch (error) {
+                alert(`❌ ${error.message}\n\nPlease select at least a size and crust type.`);
+            }
+        }
+    </script>
+</body>
+</html>
